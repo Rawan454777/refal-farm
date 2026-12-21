@@ -135,23 +135,7 @@
       return str;
     }
 
-    function renderShifts() {
-      const prev = shiftEl.value;
-      shiftEl.innerHTML = '';
-      shiftsData.forEach(s => {
-        const isBooked = bookedShifts.includes(s.shift_id);
-        const start = formatTimeOnly(s.start_time);
-        const end = formatTimeOnly(s.end_time);
-        const opt = document.createElement('option');
-        opt.value = s.shift_id;
-        opt.disabled = isBooked;
-        opt.textContent = `${s.name} (${start} - ${end})${isBooked ? ' — محجوز' : ''}`;
-        shiftEl.appendChild(opt);
-      });
-      if (prev && [...shiftEl.options].some(o => o.value === prev && !o.disabled)) {
-        shiftEl.value = prev;
-      }
-    }
+     renderShifts();
       renderSummary();
     }
 
