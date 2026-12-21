@@ -5,80 +5,320 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>حجز مزرعة رِفال</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f7f4; color: #1d2b22; margin: 0; padding: 20px; }
-    .card { max-width: 540px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
-    h1 { margin: 0 0 6px; font-size: 24px; color: #1e4d34; }
-    p.sub { margin: 0 0 18px; color: #55665c; font-size: 14px; }
-    .top-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .chip { text-decoration: none; background: #eef5f0; color: #1e4d34; border: 1px solid #cfe0d5; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; }
-    label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 14px; }
-    input, select, textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #cbd6cf; border-radius: 10px; font-size: 15px; background: #fff; }
-    .summary { background: #eef5f0; border: 1px solid #cfe0d5; border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 14px; line-height: 1.8; }
-    button { width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 12px; background: #1e4d34; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    .msg { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; display: none; }
-    .ok { background: #e6f6ec; color: #165b33; display: block; }
-    .err { background: #fdecec; color: #9b1c1c; display: block; }
-    .wa { display: inline-block; margin-top: 10px; background: #16a34a; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; }
-    .promo { margin-top: 22px; padding-top: 16px; border-top: 1px dashed #cfe0d5; text-align: center; }
-    .promo img { width: 150px; height: 150px; border-radius: 12px; border: 1px solid #dce6df; padding: 6px; background: #fff; }
-    .promo p { margin: 8px 0 0; font-size: 13px; color: #55665c; }
+    :root {
+      --bg: #f1f6f2;
+      --card: #ffffff;
+      --ink: #17271d;
+      --muted: #5a6d61;
+      --primary: #174931;
+      --primary-2: #246b48;
+      --accent: #e6f2ea;
+      --border: #d5e3d9;
+      --ok-bg: #e4f6eb;
+      --ok-ink: #145a32;
+      --err-bg: #fdeaea;
+      --err-ink: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #dcece2 0%, var(--bg) 55%);
+      color: var(--ink);
+      padding: 20px 14px 40px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 26px 24px;
+      box-shadow: 0 14px 32px rgba(23, 73, 49, 0.18);
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav a {
+      color: #eef7f1;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.14);
+      transition: background .2s ease;
+    }
+    .nav a:hover, .nav a.active { background: #fff; color: var(--primary); }
+    .hero h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.3px; }
+    .hero p { margin: 0; color: rgba(255, 255, 255, 0.88); font-size: 14px; line-height: 1.6; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(23, 39, 29, 0.05);
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      background: var(--accent);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .action-btn:hover { background: #d9ece0; transform: translateY(-1px); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      color: var(--ink);
+      background: #fbfdfb;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--primary-2);
+      box-shadow: 0 0 0 3px rgba(36, 107, 72, 0.14);
+    }
+
+    .summary {
+      background: linear-gradient(180deg, #f3f9f5 0%, #eaf4ee 100%);
+      border: 1px solid #c7ddd0;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+    .summary-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 14px;
+      border-bottom: 1px dashed #cde0d4;
+    }
+    .summary-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .summary-row.total {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1.5px solid #b9d4c4;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(23, 73, 49, 0.22);
+      transition: transform .15s ease, opacity .15s ease;
+    }
+    .submit-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+    .msg {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.7;
+      display: none;
+    }
+    .ok { display: block; background: var(--ok-bg); color: var(--ok-ink); border: 1px solid #b7e4c7; }
+    .err { display: block; background: var(--err-bg); color: var(--err-ink); border: 1px solid #f5c2c7; }
+    .wa {
+      display: inline-block;
+      margin-top: 10px;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-weight: 700;
+    }
+
+    .promo {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .promo-text h3 { margin: 0 0 4px; font-size: 15px; color: var(--primary); }
+    .promo-text p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .promo img {
+      width: 112px;
+      height: 112px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 6px;
+      background: #fff;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2, .quick-actions { grid-template-columns: 1fr; }
+      .hero { padding: 20px 18px; }
+      .card { padding: 18px; }
+      .promo { justify-content: center; text-align: center; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>مزرعة رِفال</h1>
-    <p class="sub">احجز شفتك بسهولة — التسعير والعربون محسوبين تلقائياً</p>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="badge">حجز فوري ومؤكد</span>
+        <nav class="nav" aria-label="أقسام الموقع">
+          <a class="active" href="index.html">الحجوزات</a>
+          <a href="explore.html">استكشف المزرعة</a>
+          <a href="gallery.html">الصور</a>
+          <a href="rules.html">القوانين</a>
+        </nav>
+      </div>
+      <h1>مزرعة رِفال</h1>
+      <p>اختاري التاريخ والشفت المناسب، والتسعير والعربون ينحسبون تلقائياً قبل إرسال الطلب.</p>
+    </header>
 
-    <div class="top-bar">
-      <a class="chip" id="mapLink" target="_blank" rel="noopener">موقع المزرعة</a>
-      <a class="chip" id="callLink">استفسارات: ...</a>
-    </div>
+    <main class="card">
+      <div class="quick-actions">
+        <a class="action-btn" id="mapLink" target="_blank" rel="noopener">موقع المزرعة على الخريطة</a>
+        <a class="action-btn" id="callLink">استفسارات: ...</a>
+      </div>
 
-    <label>التاريخ</label>
-    <input type="date" id="date" required />
+      <div class="grid-2">
+        <div class="field">
+          <label for="date">التاريخ</label>
+          <input type="date" id="date" required />
+        </div>
+        <div class="field">
+          <label for="shiftSelect">الشفت</label>
+          <select id="shiftSelect"></select>
+        </div>
+      </div>
 
-    <label>الشفت</label>
-    <select id="shiftSelect"></select>
+      <div class="grid-2">
+        <div class="field">
+          <label for="groupType">نوع المجموعة</label>
+          <select id="groupType" required>
+            <option value="عائلة">عائلة</option>
+            <option value="مجموعة شباب">مجموعة شباب</option>
+            <option value="مجموعة بنات">مجموعة بنات</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="guests">عدد الضيوف (الحد الأقصى 25)</label>
+          <input type="number" id="guests" min="1" max="25" value="15" required />
+        </div>
+      </div>
 
-    <label>نوع المجموعة</label>
-    <select id="groupType" required>
-      <option value="عائلة">عائلة</option>
-      <option value="مجموعة شباب">مجموعة شباب</option>
-      <option value="مجموعة بنات">مجموعة بنات</option>
-    </select>
+      <div class="grid-2">
+        <div class="field">
+          <label for="name">الاسم الكامل</label>
+          <input type="text" id="name" placeholder="مثال: روان فؤاد" required />
+        </div>
+        <div class="field">
+          <label for="phone">رقم الهاتف</label>
+          <input type="tel" id="phone" placeholder="07xxxxxxxxx" required />
+        </div>
+      </div>
 
-    <label>عدد الضيوف (الحد الأقصى 25)</label>
-    <input type="number" id="guests" min="1" max="25" value="15" required />
+      <div class="field">
+        <label for="occasion">المناسبة (اختياري)</label>
+        <input type="text" id="occasion" placeholder="عيد ميلاد، عزيمة، تخرج..." />
+      </div>
 
-    <label>الاسم الكامل</label>
-    <input type="text" id="name" placeholder="مثال: روان فؤاد" required />
+      <div class="field">
+        <label for="notes">ملاحظات (اختياري)</label>
+        <textarea id="notes" rows="2" placeholder="أي تفاصيل إضافية"></textarea>
+      </div>
 
-    <label>رقم الهاتف</label>
-    <input type="tel" id="phone" placeholder="07xxxxxxxxx" required />
+      <div class="summary" id="summary">
+        <div class="summary-title">ملخص التسعير</div>
+        جاري تحميل بيانات الشفتات...
+      </div>
 
-    <label>المناسبة (اختياري)</label>
-    <input type="text" id="occasion" placeholder="عيد ميلاد، عزيمة، تخرج..." />
+      <button class="submit-btn" id="submitBtn" type="button">تأكيد الحجز</button>
+      <div id="result" class="msg"></div>
 
-    <label>ملاحظات (اختياري)</label>
-    <textarea id="notes" rows="2" placeholder="أي تفاصيل إضافية"></textarea>
-
-    <div class="summary" id="summary">جاري تحميل بيانات الشفتات...</div>
-
-    <button id="submitBtn" type="button">تأكيد الحجز</button>
-    <div id="result" class="msg"></div>
-
-    <div class="promo">
-      <img id="qrImg" alt="باركود مزرعة رِفال" />
-      <p>امسح الباركود لفتح صفحة الحجز ومشاركتها</p>
-    </div>
+      <section class="promo">
+        <div class="promo-text">
+          <h3>مشاركة سريعة عبر الباركود</h3>
+          <p>امسحي الرمز لفتح صفحة الحجز مباشرة على الموبايل أو إرسالها للضيوف.</p>
+        </div>
+        <img id="qrImg" alt="باركود مزرعة رِفال" />
+      </section>
+    </main>
   </div>
 
   <script>
-    const API_URL ='https://script.google.com/macros/s/AKfycbwcgJe6NI3er0zwsvW7AABWhuDAc-ul3781Z-_AjoiiaCfSKLHUsDdaXNryT10wKjBH/exec' ;
-    const WHATSAPP_PHONE = '9647738210210';
-    const INQUIRY_PHONE = '07738210210';
-    const MAPS_URL = 'https://maps.app.goo.gl/dFki3qqNABPVUbtp7?g_st=iw';
+    const API_URL = 'PUT_YOUR_WEB_APP_EXEC_URL_HERE';
+    const WHATSAPP_PHONE = '9647000000000';
+    const INQUIRY_PHONE = '07700000000';
+    const MAPS_URL = 'https://maps.google.com/?q=33.3152,44.3661';
 
     document.getElementById('mapLink').href = MAPS_URL;
     const callEl = document.getElementById('callLink');
@@ -141,7 +381,7 @@
     function renderSummary() {
       const s = shiftsData.find(x => x.shift_id === shiftEl.value);
       if (!s) {
-        summaryEl.textContent = 'لا يوجد شفت متاح حالياً.';
+        summaryEl.innerHTML = '<div class="summary-title">ملخص التسعير</div>لا يوجد شفت متاح حالياً.';
         return;
       }
       const guests = Math.max(1, Number(guestsEl.value) || 1);
@@ -153,11 +393,12 @@
       const deposit = 50000;
 
       summaryEl.innerHTML = `
-        السعر الأساسي (${baseG} ضيوف): <b>${Number(s.current_price).toLocaleString()}</b><br>
-        ضيوف إضافيون: <b>${extraG}</b> (كلفة إضافية: <b>${extraCost.toLocaleString()}</b>)<br>
-        المجموع الكلي: <b>${total.toLocaleString()}</b><br>
-        العربون الثابت المطلوب: <b>${deposit.toLocaleString()}</b><br>
-        السقف المسموح: <b>${maxG}</b> ضيف
+        <div class="summary-title">ملخص التسعير</div>
+        <div class="summary-row"><span>السعر الأساسي (${baseG} ضيوف)</span><b>${Number(s.current_price).toLocaleString()} د.ع</b></div>
+        <div class="summary-row"><span>ضيوف إضافيون (${extraG})</span><b>${extraCost.toLocaleString()} د.ع</b></div>
+        <div class="summary-row"><span>العربون الثابت المطلوب</span><b>${deposit.toLocaleString()} د.ع</b></div>
+        <div class="summary-row"><span>السقف المسموح</span><b>${maxG} ضيف</b></div>
+        <div class="summary-row total"><span>المجموع الكلي</span><span>${total.toLocaleString()} د.ع</span></div>
       `;
     }
 
@@ -229,7 +470,7 @@
     guestsEl.addEventListener('input', renderSummary);
 
     loadShifts().catch(err => {
-      summaryEl.textContent = `خطأ بالاتصال: ${err.message}`;
+      summaryEl.innerHTML = `<div class="summary-title">ملخص التسعير</div>خطأ بالاتصال: ${err.message}`;
     });
   </script>
 </body>
