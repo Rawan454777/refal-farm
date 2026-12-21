@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز مزرعة رِفال</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f7f4; color: #1d2b22; margin: 0; padding: 20px; }
+    .card { max-width: 540px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #1e4d34; }
+    p.sub { margin: 0 0 18px; color: #55665c; font-size: 14px; }
+    .top-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip { text-decoration: none; background: #eef5f0; color: #1e4d34; border: 1px solid #cfe0d5; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 14px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #cbd6cf; border-radius: 10px; font-size: 15px; background: #fff; }
+    .summary { background: #eef5f0; border: 1px solid #cfe0d5; border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 14px; line-height: 1.8; }
+    button { width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 12px; background: #1e4d34; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .msg { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; display: none; }
+    .ok { background: #e6f6ec; color: #165b33; display: block; }
+    .err { background: #fdecec; color: #9b1c1c; display: block; }
+    .wa { display: inline-block; margin-top: 10px; background: #16a34a; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; }
+    .promo { margin-top: 22px; padding-top: 16px; border-top: 1px dashed #cfe0d5; text-align: center; }
+    .promo img { width: 150px; height: 150px; border-radius: 12px; border: 1px solid #dce6df; padding: 6px; background: #fff; }
+    .promo p { margin: 8px 0 0; font-size: 13px; color: #55665c; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>مزرعة رِفال</h1>
+    <p class="sub">احجز شفتك بسهولة — التسعير والعربون محسوبين تلقائياً</p>
+
+    <div class="top-bar">
+      <a class="chip" id="mapLink" target="_blank" rel="noopener">موقع المزرعة</a>
+      <a class="chip" id="callLink">استفسارات: ...</a>
+    </div>
+
+    <label>التاريخ</label>
+    <input type="date" id="date" required />
+
+    <label>الشفت</label>
+    <select id="shiftSelect"></select>
+
+    <label>نوع المجموعة</label>
+    <select id="groupType" required>
+      <option value="عائلة">عائلة</option>
+      <option value="مجموعة شباب">مجموعة شباب</option>
+      <option value="مجموعة بنات">مجموعة بنات</option>
+    </select>
+
+    <label>عدد الضيوف (الحد الأقصى 25)</label>
+    <input type="number" id="guests" min="1" max="25" value="15" required />
+
+    <label>الاسم الكامل</label>
+    <input type="text" id="name" placeholder="مثال: روان فؤاد" required />
+
+    <label>رقم الهاتف</label>
+    <input type="tel" id="phone" placeholder="07xxxxxxxxx" required />
+
+    <label>المناسبة (اختياري)</label>
+    <input type="text" id="occasion" placeholder="عيد ميلاد، عزيمة، تخرج..." />
+
+    <label>ملاحظات (اختياري)</label>
+    <textarea id="notes" rows="2" placeholder="أي تفاصيل إضافية"></textarea>
+
+    <div class="summary" id="summary">جاري تحميل بيانات الشفتات...</div>
+
+    <button id="submitBtn" type="button">تأكيد الحجز</button>
+    <div id="result" class="msg"></div>
+
+    <div class="promo">
+      <img id="qrImg" alt="باركود مزرعة رِفال" />
+      <p>امسح الباركود لفتح صفحة الحجز ومشاركتها</p>
+    </div>
+  </div>
+
+  <script>
+    const API_URL ='https://script.google.com/macros/s/AKfycbwcgJe6NI3er0zwsvW7AABWhuDAc-ul3781Z-_AjoiiaCfSKLHUsDdaXNryT10wKjBH/exec' ;
+    const WHATSAPP_PHONE = '9647738210210';
+    const INQUIRY_PHONE = '07738210210';
+    const MAPS_URL = 'https://maps.app.goo.gl/dFki3qqNABPVUbtp7?g_st=iw';
+
+    document.getElementById('mapLink').href = MAPS_URL;
+    const callEl = document.getElementById('callLink');
+    callEl.href = `tel:${INQUIRY_PHONE}`;
+    callEl.textContent = `استفسارات: ${INQUIRY_PHONE}`;
+
+    const pageUrl = window.location.href;
+    document.getElementById('qrImg').src =
+      `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(pageUrl)}`;
+
+    let shiftsData = [];
+    let bookedShifts = [];
+
+    const dateEl = document.getElementById('date');
+    const shiftEl = document.getElementById('shiftSelect');
+    const groupEl = document.getElementById('groupType');
+    const guestsEl = document.getElementById('guests');
+    const summaryEl = document.getElementById('summary');
+    const resultEl = document.getElementById('result');
+    const btnEl = document.getElementById('submitBtn');
+
+    dateEl.valueAsDate = new Date();
+
+    async function loadShifts() {
+      const res = await fetch(`${API_URL}?action=shifts`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'تعذر تحميل الشفتات');
+      shiftsData = data.shifts || [];
+      await loadAvailability();
+    }
+
+    async function loadAvailability() {
+      const d = dateEl.value;
+      bookedShifts = [];
+      if (d) {
+        const res = await fetch(`${API_URL}?action=availability&date=${encodeURIComponent(d)}`);
+        const data = await res.json();
+        if (data.ok) bookedShifts = data.bookedShifts || [];
+      }
+      renderShifts();
+      renderSummary();
+    }
+
+    function renderShifts() {
+      const prev = shiftEl.value;
+      shiftEl.innerHTML = '';
+      shiftsData.forEach(s => {
+        const isBooked = bookedShifts.includes(s.shift_id);
+        const opt = document.createElement('option');
+        opt.value = s.shift_id;
+        opt.disabled = isBooked;
+        opt.textContent = `${s.name} (${s.start_time} - ${s.end_time})${isBooked ? ' — محجوز' : ''}`;
+        shiftEl.appendChild(opt);
+      });
+      if (prev && [...shiftEl.options].some(o => o.value === prev && !o.disabled)) {
+        shiftEl.value = prev;
+      }
+    }
+
+    function renderSummary() {
+      const s = shiftsData.find(x => x.shift_id === shiftEl.value);
+      if (!s) {
+        summaryEl.textContent = 'لا يوجد شفت متاح حالياً.';
+        return;
+      }
+      const guests = Math.max(1, Number(guestsEl.value) || 1);
+      const maxG = s.max_guests || 25;
+      const baseG = s.base_guests || 15;
+      const extraG = Math.max(0, guests - baseG);
+      const extraCost = extraG * (s.extra_guest_price || 0);
+      const total = (s.current_price || 0) + extraCost;
+      const deposit = 50000;
+
+      summaryEl.innerHTML = `
+        السعر الأساسي (${baseG} ضيوف): <b>${Number(s.current_price).toLocaleString()}</b><br>
+        ضيوف إضافيون: <b>${extraG}</b> (كلفة إضافية: <b>${extraCost.toLocaleString()}</b>)<br>
+        المجموع الكلي: <b>${total.toLocaleString()}</b><br>
+        العربون الثابت المطلوب: <b>${deposit.toLocaleString()}</b><br>
+        السقف المسموح: <b>${maxG}</b> ضيف
+      `;
+    }
+
+    btnEl.addEventListener('click', async () => {
+      resultEl.className = 'msg';
+      resultEl.style.display = 'none';
+
+      const payload = {
+        date: dateEl.value,
+        shift_id: shiftEl.value,
+        group_type: groupEl.value,
+        guests_count: Number(guestsEl.value),
+        customer_name: document.getElementById('name').value.trim(),
+        customer_phone: document.getElementById('phone').value.trim(),
+        occasion: document.getElementById('occasion').value.trim(),
+        notes: document.getElementById('notes').value.trim(),
+        source: 'web'
+      };
+
+      if (!payload.date || !payload.shift_id || !payload.customer_name || !payload.customer_phone) {
+        resultEl.className = 'msg err';
+        resultEl.textContent = 'يرجى ملء التاريخ، الشفت، الاسم، ورقم الهاتف.';
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = 'جاري تسجيل الحجز...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'فشل تسجيل الحجز');
+
+        const waText = encodeURIComponent(
+          `مرحباً مزرعة رِفال، تم تسجيل حجز:\n` +
+          `رقم الحجز: ${data.booking_id}\n` +
+          `التاريخ: ${payload.date}\n` +
+          `الشفت: ${payload.shift_id}\n` +
+          `نوع المجموعة: ${payload.group_type}\n` +
+          `الاسم: ${payload.customer_name}\n` +
+          `الضيوف: ${payload.guests_count}\n` +
+          `المناسبة: ${payload.occasion || 'بدون'}\n` +
+          `المجموع: ${Number(data.locked_price).toLocaleString()}\n` +
+          `العربون الثابت: ${Number(data.deposit_amount).toLocaleString()}`
+        );
+
+        resultEl.className = 'msg ok';
+        resultEl.innerHTML = `
+          تم تسجيل الحجز بنجاح! رقم الحجز: <b>${data.booking_id}</b><br>
+          المجموع: <b>${Number(data.locked_price).toLocaleString()}</b> — العربون: <b>${Number(data.deposit_amount).toLocaleString()}</b><br>
+          <a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_PHONE}?text=${waText}">إرسال التفاصيل عبر واتساب</a>
+        `;
+        await loadAvailability();
+      } catch (err) {
+        resultEl.className = 'msg err';
+        resultEl.textContent = `خطأ: ${err.message}`;
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = 'تأكيد الحجز';
+      }
+    });
+
+    dateEl.addEventListener('change', loadAvailability);
+    shiftEl.addEventListener('change', renderSummary);
+    guestsEl.addEventListener('input', renderSummary);
+
+    loadShifts().catch(err => {
+      summaryEl.textContent = `خطأ بالاتصال: ${err.message}`;
+    });
+  </script>
+</body>
+</html>
