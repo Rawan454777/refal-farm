@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مزرعة رِفال — للإيجار بنظام الشفتات</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #ffffff;
+      --ink: #1b2a21;
+      --muted: #5a6c60;
+      --forest: #2f4b36;
+      --forest-dark: #213626;
+      --gold: #c69c53;
+      --sand: #efe7d8;
+      --line: #e4ded3;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--forest);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand strong { display: block; font-size: 16px; color: var(--forest); }
+    .brand small { display: block; font-size: 11.5px; color: var(--gold); font-weight: 700; }
+
+    .nav-links { display: flex; gap: 18px; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .nav-links a:hover { color: var(--forest); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-book {
+      background: var(--forest);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-book:hover { background: var(--forest-dark); }
+    .menu-btn {
+      display: none;
+      background: var(--sand);
+      color: var(--ink);
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 18px 16px;
+    }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer a {
+      display: block;
+      padding: 10px 4px;
+      border-bottom: 1px solid #f1ece4;
+      font-weight: 600;
+    }
+    .mobile-drawer .btn-book { display: block; text-align: center; margin-top: 12px; border-bottom: 0; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(160deg, var(--forest) 0%, #3d6046 100%);
+      color: #fff;
+      padding: 64px 18px 72px;
+      text-align: center;
+    }
+    .hero-inner { max-width: 760px; margin: 0 auto; }
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      margin-bottom: 18px;
+    }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(32px, 5vw, 48px); line-height: 1.2; }
+    .hero p { margin: 0 auto 26px; max-width: 600px; color: rgba(255, 255, 255, 0.9); font-size: 16px; }
+    .hero-cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .btn-gold {
+      background: var(--gold);
+      color: #fff;
+      padding: 13px 26px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .btn-outline {
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* Sections */
+    .container { max-width: 1080px; margin: 0 auto; padding: 56px 18px 68px; }
+    section { margin-bottom: 64px; }
+    section:last-child { margin-bottom: 0; }
+    .sec-head { text-align: center; margin-bottom: 30px; }
+    .sec-head small { display: block; color: var(--gold); font-weight: 800; font-size: 13.5px; margin-bottom: 6px; }
+    .sec-head h2 { margin: 0 0 8px; font-size: clamp(26px, 3.5vw, 34px); color: var(--forest); }
+    .sec-head p { margin: 0 auto; max-width: 620px; color: var(--muted); font-size: 15px; }
+
+    /* Features */
+    .features-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .feat-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--sand);
+      display: grid; place-items: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .feat-card h3 { margin: 0 0 6px; font-size: 18px; color: var(--forest); }
+    .feat-card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+    /* Shifts */
+    .shifts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+    .shift-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .shift-card.featured {
+      background: var(--forest);
+      color: #fff;
+      border-color: var(--forest);
+      transform: translateY(-6px);
+    }
+    .tag-popular {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .shift-price { font-size: 24px; font-weight: 800; margin: 12px 0 4px; }
+    .shift-time { font-size: 13.5px; opacity: 0.85; margin-bottom: 18px; }
+    .shift-list { list-style: none; padding: 0; margin: 0 0 22px; text-align: right; font-size: 14px; }
+    .shift-list li { padding: 6px 0; border-bottom: 1px dashed rgba(120, 130, 120, 0.25); }
+    .shift-btn {
+      display: block;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      background: var(--forest);
+      color: #fff;
+    }
+    .shift-card.featured .shift-btn { background: var(--gold); color: #fff; }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .gallery-card {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(145deg, var(--forest), #4f7257);
+      color: #fff;
+      display: flex;
+      align-items: flex-end;
+      padding: 18px;
+    }
+    .gallery-card.warm { background: linear-gradient(145deg, #a86843, #c6875c); }
+    .gallery-card.olive { background: linear-gradient(145deg, #5a6650, #77836c); }
+    .gallery-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .gallery-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 60%);
+      z-index: 1;
+    }
+    .gallery-card span { position: relative; z-index: 2; font-weight: 800; font-size: 16px; }
+
+    /* Contact */
+    .contact-stack { display: grid; gap: 14px; margin-bottom: 18px; }
+    .contact-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .contact-item small { display: block; color: var(--muted); font-size: 12.5px; }
+    .contact-item strong { font-size: 16px; color: var(--forest); }
+    .map-frame {
+      width: 100%;
+      height: 340px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      background: #e9eee9;
+    }
+    .map-frame iframe { width: 100%; height: 100%; border: 0; }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .menu-btn { display: inline-block; }
+      .features-grid, .shifts-grid, .gallery-grid { grid-template-columns: 1fr; }
+      .shift-card.featured { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#hero">
+        <span class="brand-logo">
+          <img src="images/logo.png" alt="شعار مزرعة رِفال" onerror="this.style.display='none'; this.parentElement.textContent='✦';" />
+        </span>
+        <span>
+          <strong>مزرعة رِفال</strong>
+          <small>للإيجار بنظام الشفتات</small>
+        </span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#hero">الرئيسية</a>
+        <a href="#features">المميزات</a>
+        <a href="#shifts">أوقات الشفتات</a>
+        <a href="#gallery">معرض الصور</a>
+        <a href="#contact">الموقع والتواصل</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn-book" href="index.html">احجز الآن</a>
+        <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="drawer">
+      <a href="#hero">الرئيسية</a>
+      <a href="#features">المميزات</a>
+      <a href="#shifts">أوقات الشفتات</a>
+      <a href="#gallery">معرض الصور</a>
+      <a href="#contact">الموقع والتواصل</a>
+      <a class="btn-book" href="index.html">احجز الآن</a>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-inner">
+      <div class="hero-pill">🌿 هدوء الطبيعة وخصوصية العائلة</div>
+      <h1>مزرعة رِفال</h1>
+      <p>ملاذكم الهادئ للراحة والخصوصية.. للإيجار بنظام الشفتات مع سقف ضيوف مضبوط وعربون ثابت لتأكيد الحجز.</p>
+      <div class="hero-cta">
+        <a class="btn-gold" href="index.html">احجز شفتك الآن</a>
+        <a class="btn-outline" href="#features">استكشف المزرعة</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section id="features">
+      <div class="sec-head">
+        <small>لماذا مزرعة رِفال؟</small>
+        <h2>مميزات صممت لراحتكم</h2>
+        <p>وفرنا لكم كل ما تحتاجونه لقضاء أمتع الأوقات مع العائلة والأصدقاء في أجواء ريفية راقية.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feat-card">
+          <div class="feat-icon">🛡️</div>
+          <div>
+            <h3>خصوصية تامة للعائلات</h3>
+            <p>أسوار عالية ومدخل مستقل يضمن لكم راحة البال والخصوصية الكاملة طوال فترة الشفت.</p>
+          </div>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">🏊</div>
+          <div>
+            <h3>مسبح خاص ومجهز</h3>
+            <p>مسبح نظيف ومعقم باستمرار بنظام فلترة حديث وإضاءة ليلية جميلة تناسب الشفت المسائي.</p>
+          </div>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">🌴</div>
+          <div>
+            <h3>جلسات خارجية وحديقة واسعة</h3>
+            <p>مساحات خضراء وأشجار ومناطق جلوس مظللة مثالية للتجمعات العائلية والسهرات.</p>
+          </div>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">🔥</div>
+          <div>
+            <h3>منطقة شواء ومطبخ متكامل</h3>
+            <p>تجهيزات شواء ومطبخ عملي لراحة الضيوف طوال مدة الشفت.</p>
+          </div>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">🛋️</div>
+          <div>
+            <h3>صالة مكيفة ومجلس مريح</h3>
+            <p>جلسات داخلية مريحة ومكيفة تناسب مختلف الفصول.</p>
+          </div>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">🚗</div>
+          <div>
+            <h3>مواقف سيارات داخلية</h3>
+            <p>دخول مريح ومساحة كافية لسيارات الضيوف داخل المزرعة.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="shifts">
+      <div class="sec-head">
+        <small>نظام التأجير</small>
+        <h2>أوقات الشفتات والأسعار</h2>
+        <p>اختر الشفت اللي يناسبك واضغط للحجز المباشر، والتسعير النهائي يظهر في صفحة الحجز.</p>
+      </div>
+      <div class="shifts-grid">
+        <div class="shift-card">
+          <div>
+            <div>☀️ الشفت الصباحي</div>
+            <div class="shift-price">حسب جدول الحجز</div>
+            <div class="shift-time">تُحدّث الأوقات تلقائياً في صفحة الحجز</div>
+            <ul class="shift-list">
+              <li>✓ مثالي للتجمعات العائلية والغداء</li>
+              <li>✓ استخدام كامل المسبح والحديقة</li>
+              <li>✓ شامل منطقة الشواء والصالة الداخلية</li>
+            </ul>
+          </div>
+          <a class="shift-btn" href="index.html">احجز الشفت الصباحي</a>
+        </div>
+
+        <div class="shift-card featured">
+          <span class="tag-popular">الأكثر طلباً</span>
+          <div>
+            <div>🌙 الشفت المسائي</div>
+            <div class="shift-price">حسب جدول الحجز</div>
+            <div class="shift-time">أجواء ليلية وإضاءة مريحة</div>
+            <ul class="shift-list">
+              <li>✓ مثالي للسهر وحفلات الشواء</li>
+              <li>✓ استخدام كامل المرافق بخصوصية تامة</li>
+              <li>✓ تثبيت السعر والعربون وقت التأكيد</li>
+            </ul>
+          </div>
+          <a class="shift-btn" href="index.html">احجز الشفت المسائي</a>
+        </div>
+
+        <div class="shift-card">
+          <div>
+            <div>🏡 يوم كامل / مبيت</div>
+            <div class="shift-price">عند التواصل</div>
+            <div class="shift-time">حسب الاتفاق</div>
+            <ul class="shift-list">
+              <li>✓ وقت أطول للاسترخاء مع العائلة</li>
+              <li>✓ مرونة في أوقات الدخول والمغادرة</li>
+              <li>✓ مناسب للمناسبات الخاصة</li>
+            </ul>
+          </div>
+          <a class="shift-btn" href="index.html">احجز الآن</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="sec-head">
+        <small>جولة بصرية</small>
+        <h2>معرض الصور</h2>
+        <p>ارفعي صور المزرعة داخل مجلد <code>images/</code> بنفس الأسماء حتى تظهر تلقائياً.</p>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-card">
+          <img src="images/garden.jpg" alt="الحديقة والجلسات الخارجية" onerror="this.remove()" />
+          <span>الحديقة والجلسات الخارجية</span>
+        </div>
+        <div class="gallery-card olive">
+          <img src="images/pool.jpg" alt="المسبح الخاص" onerror="this.remove()" />
+          <span>المسبح الخاص</span>
+        </div>
+        <div class="gallery-card warm">
+          <img src="images/bbq.jpg" alt="منطقة الشواء" onerror="this.remove()" />
+          <span>منطقة الشواء</span>
+        </div>
+        <div class="gallery-card olive">
+          <img src="images/hall.jpg" alt="الصالة الداخلية المكيفة" onerror="this.remove()" />
+          <span>الصالة الداخلية المكيفة</span>
+        </div>
+        <div class="gallery-card">
+          <img src="images/night.jpg" alt="الأجواء الليلية" onerror="this.remove()" />
+          <span>الأجواء الليلية</span>
+        </div>
+        <div class="gallery-card warm">
+          <img src="images/kitchen.jpg" alt="المطبخ والمرافق" onerror="this.remove()" />
+          <span>المطبخ والمرافق</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="sec-head">
+        <small>وين مكاننا؟</small>
+        <h2>الموقع والتواصل</h2>
+        <p>يسعدنا استقبالكم في مزرعة رِفال. للاستفسار عن المواعيد المتاحة أو تفاصيل الموقع، تواصلوا معنا أو احجزوا مباشرة.</p>
+      </div>
+      <div class="contact-stack">
+        <div class="contact-item">
+          <div>📞</div>
+          <div>
+            <small>رقم الحجز والاستفسار</small>
+            <strong>+964 770 000 0000</strong>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div>📍</div>
+          <div>
+            <small>العنوان</small>
+            <strong>بغداد — مزرعة رِفال</strong>
+          </div>
+        </div>
+      </div>
+      <div class="map-frame">
+        <iframe
+          title="خريطة مزرعة رِفال"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q=33.3152,44.3661&z=13&output=embed">
+        </iframe>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const drawer = document.getElementById('drawer');
+    menuBtn.addEventListener('click', () => drawer.classList.toggle('open'));
+    drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.remove('open')));
+  </script>
+</body>
+</html>
