@@ -118,7 +118,40 @@
         const data = await res.json();
         if (data.ok) bookedShifts = data.bookedShifts || [];
       }
-      renderShifts();
+      function formatTimeOnly(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      // إذا جاي كنص جاهز مثل 08:00 أو 08:00:00
+      const match = str.match(/\b(\d{1,2}:\d{2})(?::\d{2})?\b/);
+      if (match) return match[1];
+
+      // إذا جاي كـ Date أو نص يحتوي GMT
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+      return str;
+    }
+
+    function renderShifts() {
+      const prev = shiftEl.value;
+      shiftEl.innerHTML = '';
+      shiftsData.forEach(s => {
+        const isBooked = bookedShifts.includes(s.shift_id);
+        const start = formatTimeOnly(s.start_time);
+        const end = formatTimeOnly(s.end_time);
+        const opt = document.createElement('option');
+        opt.value = s.shift_id;
+        opt.disabled = isBooked;
+        opt.textContent = `${s.name} (${start} - ${end})${isBooked ? ' — محجوز' : ''}`;
+        shiftEl.appendChild(opt);
+      });
+      if (prev && [...shiftEl.options].some(o => o.value === prev && !o.disabled)) {
+        shiftEl.value = prev;
+      }
+    }
       renderSummary();
     }
 
