@@ -217,9 +217,9 @@
         if (!data.ok) throw new Error(data.error || 'فشل تسجيل الحجز');
 
         const lockedPrice = Number(data.locked_price ?? 0).toLocaleString();
-        const depositRaw = Number (data.deposit_amount) || 50000;
-        const deposit_amount = depositRaw. toLocaleString();
-
+       const depositRaw = Number(data.deposit_amount) || 50000;
+        const depositAmount = depositRaw.toLocaleString();
+        
         const plainMsg =
           `مرحباً مزرعة رِفال، تم تسجيل حجز:\n` +
           `رقم الحجز: ${data.booking_id}\n` +
