@@ -16,10 +16,10 @@
     .summary { background: #eef5f0; border: 1px solid #cfe0d5; border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 14px; line-height: 1.8; }
     button { width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 12px; background: #1e4d34; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
     button:disabled { opacity: .6; cursor: not-allowed; }
-    .msg { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; display: none; }
-    .ok { background: #e6f6ec; color: #165b33; display: block; }
-    .err { background: #fdecec; color: #9b1c1c; display: block; }
-    .wa { display: inline-block; margin-top: 10px; background: #16a34a; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; }
+    .msg { margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 14px; display: none; line-height: 1.8; }
+    .ok { background: #e6f6ec; color: #165b33; border: 1px solid #86efac; display: block; }
+    .err { background: #fdecec; color: #9b1c1c; border: 1px solid #fca5a5; display: block; }
+    .wa { display: inline-block; margin-top: 12px; background: #16a34a; color: #fff; text-decoration: none; padding: 11px 16px; border-radius: 10px; font-weight: 700; }
     .promo { margin-top: 22px; padding-top: 16px; border-top: 1px dashed #cfe0d5; text-align: center; }
     .promo img { width: 150px; height: 150px; border-radius: 12px; border: 1px solid #dce6df; padding: 6px; background: #fff; }
     .promo p { margin: 8px 0 0; font-size: 13px; color: #55665c; }
@@ -33,6 +33,7 @@
     <div class="top-bar">
       <a class="chip" id="mapLink" target="_blank" rel="noopener">موقع المزرعة</a>
       <a class="chip" id="callLink">استفسارات: ...</a>
+      <a class="chip" href="my-bookings.html">حجوزاتي</a>
     </div>
 
     <label>التاريخ</label>
@@ -102,6 +103,21 @@
 
     dateEl.valueAsDate = new Date();
 
+    function formatTimeOnly(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      const match = str.match(/\b(\d{1,2}:\d{2})(?::\d{2})?\b/);
+      if (match) return match[1];
+
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+      return str;
+    }
+
     async function loadShifts() {
       const res = await fetch(`${API_URL}?action=shifts`);
       const data = await res.json();
@@ -118,24 +134,7 @@
         const data = await res.json();
         if (data.ok) bookedShifts = data.bookedShifts || [];
       }
-      function formatTimeOnly(val) {
-      if (!val) return '';
-      const str = String(val).trim();
-      // إذا جاي كنص جاهز مثل 08:00 أو 08:00:00
-      const match = str.match(/\b(\d{1,2}:\d{2})(?::\d{2})?\b/);
-      if (match) return match[1];
-
-      // إذا جاي كـ Date أو نص يحتوي GMT
-      const d = new Date(str);
-      if (!isNaN(d.getTime())) {
-        const hh = String(d.getHours()).padStart(2, '0');
-        const mm = String(d.getMinutes()).padStart(2, '0');
-        return `${hh}:${mm}`;
-      }
-      return str;
-    }
-
-     renderShifts();
+      renderShifts();
       renderSummary();
     }
 
@@ -147,7 +146,9 @@
         const opt = document.createElement('option');
         opt.value = s.shift_id;
         opt.disabled = isBooked;
-        opt.textContent = `${s.name} (${s.start_time} - ${s.end_time})${isBooked ? ' — محجوز' : ''}`;
+        const start = formatTimeOnly(s.start_time);
+        const end = formatTimeOnly(s.end_time);
+        opt.textContent = `${s.name} (${start} - ${end})${isBooked ? ' — محجوز' : ''}`;
         shiftEl.appendChild(opt);
       });
       if (prev && [...shiftEl.options].some(o => o.value === prev && !o.disabled)) {
@@ -180,7 +181,10 @@
 
     btnEl.addEventListener('click', async () => {
       resultEl.className = 'msg';
-      resultEl.style.display = 'none';
+      resultEl.innerHTML = '';
+
+      const selectedShift = shiftsData.find(x => x.shift_id === shiftEl.value);
+      const shiftLabel = selectedShift ? selectedShift.name : shiftEl.value;
 
       const payload = {
         date: dateEl.value,
@@ -212,25 +216,48 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'فشل تسجيل الحجز');
 
-        const waText = encodeURIComponent(
+        const lockedPrice = Number(data.locked_price ?? 0).toLocaleString();
+        const depositAmount = Number(data.deposit_amount ?? 50000).toLocaleString();
+
+        const plainMsg =
           `مرحباً مزرعة رِفال، تم تسجيل حجز:\n` +
           `رقم الحجز: ${data.booking_id}\n` +
           `التاريخ: ${payload.date}\n` +
-          `الشفت: ${payload.shift_id}\n` +
+          `الشفت: ${shiftLabel}\n` +
           `نوع المجموعة: ${payload.group_type}\n` +
           `الاسم: ${payload.customer_name}\n` +
+          `الهاتف: ${payload.customer_phone}\n` +
           `الضيوف: ${payload.guests_count}\n` +
           `المناسبة: ${payload.occasion || 'بدون'}\n` +
-          `المجموع: ${Number(data.locked_price).toLocaleString()}\n` +
-          `العربون الثابت: ${Number(data.deposit_amount).toLocaleString()}`
-        );
+          `المجموع: ${lockedPrice}\n` +
+          `العربون الثابت: ${depositAmount}`;
+
+        const waText = encodeURIComponent(plainMsg);
+        const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${waText}`;
+        const waAltUrl = `https://api.whatsapp.com/send?phone=${WHATSAPP_PHONE}&text=${waText}`;
 
         resultEl.className = 'msg ok';
         resultEl.innerHTML = `
-          تم تسجيل الحجز بنجاح! رقم الحجز: <b>${data.booking_id}</b><br>
-          المجموع: <b>${Number(data.locked_price).toLocaleString()}</b> — العربون: <b>${Number(data.deposit_amount).toLocaleString()}</b><br>
-          <a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_PHONE}?text=${waText}">إرسال التفاصيل عبر واتساب</a>
+          <b>تم تسجيل الحجز بنجاح!</b> (الحالة: بانتظار تأكيد العربون)<br>
+          رقم الحجز: <b>${data.booking_id}</b><br>
+          المجموع: <b>${lockedPrice}</b> — العربون: <b>${depositAmount}</b><br>
+          <a class="wa" target="_blank" rel="noopener" href="${waUrl}">إرسال عبر واتساب</a>
+          <a class="wa" style="background:#0f766e; margin-right:6px;" target="_blank" rel="noopener" href="${waAltUrl}">رابط بديل</a>
+          <button type="button" id="copyWaBtn" style="margin-top:10px; background:#334155; font-size:14px; padding:9px;">نسخ نص الرسالة</button>
+          <div style="margin-top:10px;">
+            <a href="my-bookings.html?phone=${encodeURIComponent(payload.customer_phone)}" style="color:#165b33; font-weight:700;">تتبع حالة حجزي الآن</a>
+          </div>
         `;
+
+        document.getElementById('copyWaBtn')?.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(plainMsg);
+            alert('تم نسخ نص الرسالة، الصقيه بواتساب المزرعة.');
+          } catch {
+            prompt('انسخي الرسالة:', plainMsg);
+          }
+        });
+
         await loadAvailability();
       } catch (err) {
         resultEl.className = 'msg err';
