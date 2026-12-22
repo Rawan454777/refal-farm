@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجوزاتي — مزرعة رِفال</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f7f4; color: #1d2b22; margin: 0; padding: 20px; }
+    .card { max-width: 580px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #1e4d34; }
+    p.sub { margin: 0 0 16px; color: #55665c; font-size: 14px; }
+    .top-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip { text-decoration: none; background: #eef5f0; color: #1e4d34; border: 1px solid #cfe0d5; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input { flex: 1; min-width: 200px; padding: 11px 12px; border: 1px solid #cbd6cf; border-radius: 10px; font-size: 15px; }
+    button { padding: 11px 18px; border: 0; border-radius: 10px; background: #1e4d34; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .status-msg { margin-top: 14px; font-size: 14px; color: #55665c; }
+    .err { color: #9b1c1c; background: #fdecec; border: 1px solid #fca5a5; padding: 12px; border-radius: 12px; }
+    .booking { border: 1px solid #dce6df; border-radius: 14px; padding: 14px; margin-top: 12px; background: #fafdfb; line-height: 1.85; font-size: 14px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .b-pending { background: #fef3c7; color: #92400e; }
+    .b-confirmed { background: #dcfce7; color: #166534; }
+    .b-cancelled, .b-expired { background: #fee2e2; color: #991b1b; }
+    .muted { color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>حجوزاتي — مزرعة رِفال</h1>
+    <p class="sub">ابحث برقم الهاتف أو رقم الحجز لمتابعة حالة الحجز وتأكيد العربون</p>
+
+    <div class="top-bar">
+      <a class="chip" href="booking.html">حجز جديد</a>
+      <a class="chip" id="waSupport" target="_blank" rel="noopener">تواصل مع المزرعة</a>
+    </div>
+
+    <div class="row">
+      <input type="text" id="queryInput" placeholder="مثال: 077xxxxxxxx أو رقم الحجز" />
+      <button type="button" id="searchBtn">بحث</button>
+    </div>
+
+    <div id="statusArea" class="status-msg">اكتب رقم الهاتف أو رقم الحجز ثم اضغط بحث.</div>
+    <div id="listArea"></div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwcgJe6NI3er0zwsvW7AABWhuDAc-ul3781Z-_AjoiiaCfSKLHUsDdaXNryT10wKjBH/exec';
+    const WHATSAPP_PHONE = '9647738210210';
+
+    document.getElementById('waSupport').href = `https://wa.me/${WHATSAPP_PHONE}`;
+
+    const inputEl = document.getElementById('queryInput');
+    const btnEl = document.getElementById('searchBtn');
+    const statusEl = document.getElementById('statusArea');
+    const listEl = document.getElementById('listArea');
+
+    function normalizePhone(val) {
+      return String(val || '').replace(/\D+/g, '');
+    }
+
+    function statusMeta(st) {
+      const s = String(st || 'pending').toLowerCase();
+      if (s === 'confirmed') return { text: 'مؤكد', cls: 'b-confirmed' };
+      if (s === 'cancelled') return { text: 'ملغي', cls: 'b-cancelled' };
+      if (s === 'expired') return { text: 'منتهي المهلة', cls: 'b-expired' };
+      return { text: 'بانتظار تأكيد العربون', cls: 'b-pending' };
+    }
+
+    function payText(ps) {
+      const p = String(ps || '').toLowerCase();
+      if (p === 'paid') return 'مدفوع';
+      if (p === 'partial') return 'عربون مستلم';
+      return 'غير مدفوع';
+    }
+
+    function renderBookings(items) {
+      listEl.innerHTML = '';
+      if (!items.length) {
+        statusEl.textContent = 'ماكو حجوزات مطابقة لهذا البحث.';
+        return;
+      }
+      statusEl.textContent = `تم العثور على ${items.length} حجز:`;
+
+      items.forEach(b => {
+        const meta = statusMeta(b.status);
+        const price = Number(b.locked_price ?? 0).toLocaleString();
+        const div = document.createElement('div');
+        div.className = 'booking';
+        div.innerHTML = `
+          <div><b>رقم الحجز:</b> ${b.booking_id || '-'} <span class="badge ${meta.cls}">${meta.text}</span></div>
+          <div><b>التاريخ:</b> ${b.date || '-'} — <b>الشفت:</b> ${b.shift_id || '-'}</div>
+          <div><b>الاسم:</b> ${b.customer_name || '-'} — <b>الضيوف:</b> ${b.guests_count || '-'}</div>
+          <div><b>المجموع:</b> ${price} — <b>الدفع:</b> ${payText(b.payment_status)}</div>
+          ${b.occasion ? `<div class="muted">المناسبة: ${b.occasion}</div>` : ''}
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    async function searchBookings() {
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        statusEl.innerHTML = '<div class="err">يرجى إدخال رقم الهاتف أو رقم الحجز.</div>';
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = 'جاري البحث...';
+      listEl.innerHTML = '';
+      statusEl.textContent = 'جاري جلب البيانات...';
+
+      try {
+        const digits = normalizePhone(raw);
+        const params = new URLSearchParams({ action: 'bookings' });
+        if (digits.length >= 7) params.set('phone', digits);
+        else params.set('booking_id', raw);
+
+        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'تعذر جلب الحجوزات');
+
+        const items = data.bookings || data.data || [];
+        renderBookings(items);
+      } catch (err) {
+        statusEl.innerHTML = `<div class="err">خطأ: ${err.message}</div>`;
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = 'بحث';
+      }
+    }
+
+    btnEl.addEventListener('click', searchBookings);
+    inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') searchBookings();
+    });
+
+    const urlPhone = new URLSearchParams(window.location.search).get('phone');
+    if (urlPhone) {
+      inputEl.value = urlPhone;
+      searchBookings();
+    }
+  </script>
+</body>
+</html>
